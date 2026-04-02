@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+{% set pending_count = items|selectattr('status', 'equalto', 'pending')|list|length %}
+{% set completed_count = items|selectattr('status', 'equalto', 'completed')|list|length %}
+
+<!-- Stat Cards -->
+<div class="stats">
+    <div class="card stat-card">
+        <span class="stat-label">Total Items</span>
+        <span class="stat-value">{{ items|length }}</span>
+    </div>
+    <div class="card stat-card pending">
+        <span class="stat-label">Pending</span>
+        <span class="stat-value">{{ pending_count }}</span>
+    </div>
+    <div class="card stat-card completed">
+        <span class="stat-label">Completed</span>
+        <span class="stat-value">{{ completed_count }}</span>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card filters">
+    <div class="filter-group">
+        <label>Status</label>
+        <select id="filter-status">
+            <option value="" {% if not status_filter %}selected{% endif %}>All</option>
+            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+            <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+        </select>
+    </div>
+    <div class="filter-sep"></div>
+    <div class="filter-group">
+        <label>Assignee</label>
+        <select id="filter-assignee">
+            <option value="" {% if not assignee_filter %}selected{% endif %}>All</option>
+            {% for a in assignees %}
+            <option value="{{ a }}" {% if assignee_filter == a %}selected{% endif %}>{{ a }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="filter-sep"></div>
+    <div class="filter-group">
+        <label>Transcript</label>
+        <select id="filter-transcript">
+            <option value="" {% if not transcript_filter %}selected{% endif %}>All</option>
+            {% for t in transcripts %}
+            <option value="{{ t.id }}" {% if transcript_filter == t.id|string %}selected{% endif %}>{{ t.filename }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+
+<!-- Table -->
+{% if items %}
+<div class="card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Assignee</th>
+                    <th>Due Date</th>
+                    <th>Source</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td class="desc-cell">{{ item.description }}</td>
+                    <td class="meta-cell">{{ item.assignee or '—' }}</td>
+                    <td class="meta-cell">{{ item.due_date or '—' }}</td>
+                    <td class="meta-cell">{{ item.source_file }}</td>
+                    <td>
+                        <span class="badge badge-{{ item.status }}">
+                            <span class="badge-dot"></span>
+                            {{ item.status|capitalize }}
+                        </span>
+                    </td>
+                    <td>
+                        <form action="/toggle/{{ item.id }}" method="POST" style="display:inline">
+                            {% if item.status == 'pending' %}
+                            <button class="btn-toggle btn-complete" type="submit">Complete</button>
+                            {% else %}
+                            <button class="btn-toggle btn-reopen" type="submit">Reopen</button>
+                            {% endif %}
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="card empty-state">
+    <div class="empty-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+    </div>
+    <h3>No action items yet</h3>
+    <p>Drop your meeting transcript <code>.txt</code> files into the app folder and click <strong>Scan Now</strong>.</p>
+</div>
+{% endif %}
+
+<script>
+    document.querySelectorAll('.filters select').forEach(function(sel) {
+        sel.addEventListener('change', function() {
+            var status = document.getElementById('filter-status').value;
+            var assignee = document.getElementById('filter-assignee').value;
+            var transcript = document.getElementById('filter-transcript').value;
+            var params = new URLSearchParams();
+            if (status) params.set('status', status);
+            if (assignee) params.set('assignee', assignee);
+            if (transcript) params.set('transcript_id', transcript);
+            window.location = '/?' + params.toString();
+        });
+    });
+</script>
+
+{% endblock %}

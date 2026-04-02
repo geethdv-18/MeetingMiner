@@ -1,0 +1,26 @@
+# Database (each user generates their own)
+transcripts.db
+*.db-shm
+*.db-wal
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+
+# IDE / tools
+.claude/
+.vscode/
+.idea/
+
+# Junk file
+=0.9
+
+# Large images
+unnamed.png
+
+# Sample transcripts (users add their own)
+*.txt
+!requirements.txt
+!config.txt

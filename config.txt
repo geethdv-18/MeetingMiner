@@ -1,0 +1,16 @@
+# ============================================
+#   Transcript Reader - Configuration
+# ============================================
+# Choose your AI provider by uncommenting ONE line below.
+# If using Gemini or Claude, paste your API key.
+
+# --- Option 1: Ollama (free, runs locally, no API key needed) ---
+PROVIDER=ollama
+
+# --- Option 2: Google Gemini ---
+# PROVIDER=gemini
+# GEMINI_API_KEY=paste-your-key-here
+
+# --- Option 3: Anthropic Claude ---
+# PROVIDER=claude
+# CLAUDE_API_KEY=paste-your-key-here
